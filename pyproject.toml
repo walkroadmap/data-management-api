@@ -1,0 +1,25 @@
+[project]
+name = "data-management-api"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "recoma", email = "seokbong60@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = []
+
+# [project.scripts]
+# data-management-api = "data_management_api:main"
+
+[tool.uv]
+package = false
+
+[build-system]
+requires = ["uv_build>=0.12.1,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
