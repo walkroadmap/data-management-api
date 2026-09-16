@@ -39,7 +39,7 @@ wheels = [
 [[package]]
 name = "locations"
 version = "0.1.0"
-source = { virtual = "lambdas/locations" }
+source = { editable = "lambdas/locations" }
 
 [package.dev-dependencies]
 dev = [
