@@ -18,6 +18,7 @@ package = false
 [tool.uv.workspace]
 members = [
     "lambdas/locations",
+    "libs/common",
 ]
 
 [build-system]
