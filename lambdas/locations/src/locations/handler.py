@@ -1,8 +1,5 @@
 from typing import Dict, Any
 
-from common.sum import sum
-
-
 
 def handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
     method: str | None = event.get("requestContext", {}).get("http", {}).get("method")
