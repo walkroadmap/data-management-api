@@ -1,8 +1,23 @@
 from locations.handler import handler
+from common.http import BaseRestAPIRequestEvent
 
 
 def test_handler_returns_ok():
-    event = {"requestContext": {"http": {"method": "GET"}}}
+    event = BaseRestAPIRequestEvent.model_validate({
+        "resource": "resource",
+        "httpMethod": "GET",
+        "headers": {},
+        "queryStringParameters": {},
+        "pathParameters": {},
+        "requestContext": {
+            "accountId": "1",
+            "apiId": "app",
+            "requestId": "req",
+            "stage": "dev",
+            "body": "hello world",
+            "isBase64Encoded": False,
+        }
+    })
 
     response = handler(event, None)
 

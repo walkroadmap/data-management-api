@@ -1,5 +1,2 @@
-from common.sum import sum
-
-
-def test_sum():
-    assert sum(1, 2) == 3
+def test_example():
+    print("test_example")

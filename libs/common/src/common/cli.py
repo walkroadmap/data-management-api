@@ -3,10 +3,8 @@ import json
 import sys
 from typing import Callable
 
-from common.types import LambdaContext, LambdaEvent, LambdaOutput
 
-
-def run_by_cli(handler: Callable[[LambdaEvent, LambdaContext], LambdaOutput], handler_name: str):
+def run_by_cli(handler: Callable, handler_name: str):
     parser = argparse.ArgumentParser(description=f"{handler_name} 람다 handler를 로컬에서 실행")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--event", help="event로 사용할 JSON 문자열")

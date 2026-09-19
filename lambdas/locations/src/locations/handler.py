@@ -1,10 +1,12 @@
 from typing import Dict, Any
+from common import LambdaEventParser
+from common.http import BaseRestAPIRequestEvent
 
 
-def handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
-    method: str | None = event.get("requestContext", {}).get("http", {}).get("method")
+@LambdaEventParser.event_parser(model=BaseRestAPIRequestEvent)
+def handler(event: BaseRestAPIRequestEvent, context: Any) -> Dict:
 
-    match method:
+    match event.http_method:
         case "GET":
             print("GET")
         case "POST":
