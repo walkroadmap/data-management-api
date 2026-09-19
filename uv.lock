@@ -60,7 +60,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "aws-lambda-powertools", extras = ["parser"], specifier = ">=3.35.0" }]
+requires-dist = [{ name = "aws-lambda-powertools", extras = ["parser", "utilities"], specifier = ">=3.35.0" }]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=9.1.1" }]

@@ -1,1 +1,2 @@
 from aws_lambda_powertools.utilities import parser as LambdaEventParser
+from aws_lambda_powertools.utilities.typing import LambdaContext

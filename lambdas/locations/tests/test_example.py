@@ -1,5 +1,6 @@
 from locations.handler import handler
 from common.http import BaseRestAPIRequestEvent
+from common.testing import LambdaContextMock
 
 
 def test_handler_returns_ok():
@@ -19,7 +20,7 @@ def test_handler_returns_ok():
         }
     })
 
-    response = handler(event, None)
+    response = handler(event, LambdaContextMock("example-testing"))
 
     assert response["statusCode"] == 200
     assert response["body"] == "hello world"
