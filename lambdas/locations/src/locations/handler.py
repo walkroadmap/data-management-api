@@ -1,19 +1,32 @@
-from typing import Dict, Any
-from common import LambdaEventParser, LambdaContext
-from common.http import BaseRestAPIRequestEvent
+import json
+from typing import Dict
+from common import (
+    LambdaEventParser,
+    LambdaContext,
+    HttpAPIGatewayProxyEventModel
+)
 
 
-@LambdaEventParser.event_parser(model=BaseRestAPIRequestEvent)
-def handler(event: BaseRestAPIRequestEvent, context: LambdaContext) -> Dict:
+from pydantic import BaseModel
+
+
+class LocationCreateRequestBody(BaseModel):
+    name: str
+
+
+
+@LambdaEventParser.event_parser(model=HttpAPIGatewayProxyEventModel)
+def handler(event: HttpAPIGatewayProxyEventModel, context: LambdaContext) -> Dict:
     print("=== lambda context ===")
     print(f"function name: {context.function_name}")
     print(f"client context: {context.client_context}")
 
-    match event.http_method:
+    match event.requestContext.http.method:
         case "GET":
             print("GET")
         case "POST":
-            pass
+            body = LocationCreateRequestBody.model_validate(json.loads(event.body))
+            print(body.name)
         case "PUT":
             pass
         case "PATCH":
