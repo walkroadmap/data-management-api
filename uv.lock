@@ -7,6 +7,7 @@ members = [
     "common",
     "data-management-api",
     "locations",
+    "locations-images-upload-url",
     "worker",
 ]
 
@@ -111,6 +112,17 @@ requires-dist = [{ name = "common", editable = "libs/common" }]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=9.1.1" }]
+
+[[package]]
+name = "locations-images-upload-url"
+version = "0.1.0"
+source = { editable = "lambdas/locations-images-upload-url" }
+dependencies = [
+    { name = "common" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "common", editable = "libs/common" }]
 
 [[package]]
 name = "packaging"
