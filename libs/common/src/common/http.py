@@ -1,6 +1,6 @@
 from enum import StrEnum
 from functools import wraps
-from typing import Any, Callable, Dict, List, Tuple, Type
+from typing import Any, Callable, Dict, List, Type
 
 from common.types import DefaultPydanticModel
 from pydantic import  ValidationError, Field
@@ -30,7 +30,7 @@ def response_serializer(func: Callable):
         result: Any = func(*args, **kwargs)
 
         if not (
-            isinstance(result, Tuple)
+            isinstance(result, tuple)
             and len(result) == 2
             and isinstance(result[0], DefaultPydanticModel)
             and isinstance(result[1], int)
@@ -39,16 +39,15 @@ def response_serializer(func: Callable):
 
         response, status_code = result
         try:
-            serialized_response: Dict = response.model_dump(mode="json", by_alias=True)
-            serialized_response["statusCode"] = status_code
+            body = response.model_dump_json(by_alias=True)
         except PydanticSerializationError as e:
-            return {
-                "statusCode": 400,
-                "errorCode": "RESPONSE-SERIALIZE-FAILED",
-                "message": f"응답 포맷 직렬화 실패: {str(e)}"
-            }
+            error = DefaultErrorResponseModel(
+                error_code="RESPONSE-SERIALIZE-FAILED",
+                message=f"응답 포맷 직렬화 실패: {str(e)}"
+            )
+            return _build_response(500, error.model_dump_json(by_alias=True))
 
-        return serialized_response
+        return _build_response(status_code, body)
     return wrapper
 
 
@@ -117,3 +116,12 @@ def _parse_body(event: Dict, model: Type[DefaultPydanticModel]):
     raw_body = event.get("body", "")
     body = model.model_validate_json(raw_body)
     return body
+
+
+def _build_response(status_code: int, body: str) -> Dict:
+    return {
+        "statusCode": status_code,
+        "headers": {"Content-Type": "application/json"},
+        "body": body,
+        "isBase64Encoded": False,
+    }
