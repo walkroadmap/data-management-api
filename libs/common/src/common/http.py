@@ -3,7 +3,7 @@ from functools import wraps
 from typing import Any, Callable, Dict, List, Tuple, Type
 
 from common.types import DefaultPydanticModel
-from pydantic import ValidationError, Field
+from pydantic import  ValidationError, Field
 from pydantic_core import PydanticSerializationError
 
 
@@ -20,40 +20,6 @@ class HttpMethod(StrEnum):
     PATCH = "PATCH"
     PUT = "PUT"
     DELETE = "DELETE"
-
-
-def request_body_parser(model: Type[DefaultPydanticModel]):
-    """Body 파싱하는 데코레이터
-    """
-    def decorator(func: Callable):
-        @wraps(func)
-        def wrapper(*args, **kwargs):
-            event: Dict = args[0] if args else {}
-
-            # RestAPI, HttpAPI 둘다 최상위 루트에 "body"라는 key에 문자열로 되어 있다.
-            raw_body = event.get("body", "")
-
-            # body 파싱 및 검증
-            try:
-                body = model.model_validate_json(raw_body) # 실패 시 ValidationError
-            except ValidationError as e: # 검증 실패
-                return DefaultErrorResponseModel(
-                    error_code="REQUEST-VALIDATION-FAILED",
-                    message=e.json()
-                ), 400
-            except ValueError as e: # 파싱 실패
-                return DefaultErrorResponseModel(
-                    error_code="REQUEST-PARSE-FAILED",
-                    message="해당 body를 파싱할 수 없음"
-                ), 400
-
-            # handler 인자에 body 추가
-            kwargs["body"] = body
-            result = func(*args, **kwargs)
-
-            return result
-        return wrapper
-    return decorator
 
 
 def response_serializer(func: Callable):
@@ -86,15 +52,32 @@ def response_serializer(func: Callable):
     return wrapper
 
 
-def available_methods(methods: List[HttpMethod]):
+def available_methods(methods: Dict[HttpMethod, DefaultPydanticModel | None]):
     def decorator(func: Callable):
         @wraps(func)
         def wrapper(*args, **kwargs):
             event = args[0]
             method = _get_http_method_from_raw_event(event)
 
-            if not method or (method not in methods):
+            if not method or (method not in methods.keys()):
                 return DefaultErrorResponseModel(error_code="METHOD-IS-NOT-ALLOWED"), 405
+
+            body_model = methods.get(method)
+            if body_model:
+                try:
+                    parsed_body = _parse_body(event, body_model)
+                except ValidationError as e: # 검증 실패
+                    return DefaultErrorResponseModel(
+                        error_code="REQUEST-VALIDATION-FAILED",
+                        message=e.json()
+                    ), 400
+                except ValueError as e: # 파싱 실패
+                    return DefaultErrorResponseModel(
+                        error_code="REQUEST-PARSE-FAILED",
+                        message="해당 body를 파싱할 수 없음"
+                    ), 400
+
+                kwargs["body"] = parsed_body
 
             return func(*args, **kwargs)
         return wrapper
@@ -127,3 +110,10 @@ def _get_http_method_from_raw_event_as_restapi(event: Dict) -> HttpMethod | None
         return HttpMethod(str_method)
     except ValueError:
         return None
+
+
+def _parse_body(event: Dict, model: Type[DefaultPydanticModel]):
+    # RestAPI, HttpAPI 둘다 최상위 루트에 "body"라는 key에 문자열로 되어 있다.
+    raw_body = event.get("body", "")
+    body = model.model_validate_json(raw_body)
+    return body

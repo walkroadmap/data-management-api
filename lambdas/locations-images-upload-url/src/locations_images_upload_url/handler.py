@@ -11,7 +11,7 @@ from common import (
 )
 from common.aws.s3 import S3PresignedGenerator, S3PresignedClientMethod
 from common.config import config
-from common.http import request_body_parser, response_serializer, available_methods, HttpMethod
+from common.http import response_serializer, available_methods, HttpMethod
 
 
 class _BodyModel(DefaultPydanticModel):
@@ -25,8 +25,7 @@ class _ResponseModel(DefaultPydanticModel):
 
 
 @response_serializer
-@request_body_parser(model=_BodyModel)
-@available_methods(methods=[HttpMethod.POST])
+@available_methods(methods={HttpMethod.POST: _BodyModel})
 @LambdaEventParser.event_parser(model=HttpAPIGatewayProxyEventModel)
 def handler(event: HttpAPIGatewayProxyEventModel, context: LambdaContext, body: _BodyModel) -> Dict:
     uploaded_filename = str(uuid.uuid4())
