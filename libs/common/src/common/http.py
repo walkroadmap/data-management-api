@@ -1,3 +1,4 @@
+from enum import StrEnum
 from functools import wraps
 from typing import Any, Callable, Dict, List, Tuple, Type
 
@@ -10,7 +11,15 @@ class DefaultErrorResponseModel(DefaultPydanticModel):
     """표준 Error Response Format
     """
     error_code: str = Field(alias="errorCode")
-    message: str | Dict | List | None
+    message: str | Dict | List | None = Field(default=None)
+
+
+class HttpMethod(StrEnum):
+    GET = "GET"
+    POST = "POST"
+    PATCH = "PATCH"
+    PUT = "PUT"
+    DELETE = "DELETE"
 
 
 def request_body_parser(model: Type[DefaultPydanticModel]):
@@ -75,3 +84,46 @@ def response_serializer(func: Callable):
 
         return serialized_response
     return wrapper
+
+
+def available_methods(methods: List[HttpMethod]):
+    def decorator(func: Callable):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            event = args[0]
+            method = _get_http_method_from_raw_event(event)
+
+            if not method or (method not in methods):
+                return DefaultErrorResponseModel(error_code="METHOD-IS-NOT-ALLOWED"), 405
+
+            return func(*args, **kwargs)
+        return wrapper
+    return decorator
+
+
+def _get_http_method_from_raw_event(event: Dict) -> HttpMethod | None:
+    method = _get_http_method_from_raw_event_as_httpapi(event)
+    if method:
+        return method
+    return _get_http_method_from_raw_event_as_restapi(event)
+
+
+def _get_http_method_from_raw_event_as_httpapi(event: Dict) -> HttpMethod | None:
+    # APIGatewayProxyEventV2Model 참고
+    request_context: Dict = event.get("requestContext", {})
+    http: Dict = request_context.get("http", {})
+    str_method: str = http.get("method", "")
+
+    try:
+        return HttpMethod(str_method)
+    except ValueError:
+        return None
+
+
+def _get_http_method_from_raw_event_as_restapi(event: Dict) -> HttpMethod | None:
+    # APIGatewayProxyEventModel 참고
+    str_method = event.get("httpMethod")
+    try:
+        return HttpMethod(str_method)
+    except ValueError:
+        return None
