@@ -20,6 +20,7 @@ members = [
     "lambdas/locations",
     "libs/common",
     "lambdas/worker",
+    "lambdas/locations-images-upload-url",
 ]
 
 [build-system]

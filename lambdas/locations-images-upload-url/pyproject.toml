@@ -1,0 +1,22 @@
+[project]
+name = "locations-images-upload-url"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "recoma", email = "seokbong60@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "common"
+]
+
+[project.scripts]
+handler = "locations_images_upload_url.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12.1,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+common = { workspace = true }
