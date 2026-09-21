@@ -39,7 +39,7 @@ def response_serializer(func: Callable):
 
         response, status_code = result
         try:
-            serialized_response: Dict = response.model_dump(mode="json")
+            serialized_response: Dict = response.model_dump(mode="json", by_alias=True)
             serialized_response["statusCode"] = status_code
         except PydanticSerializationError as e:
             return {
