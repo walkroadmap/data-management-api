@@ -15,14 +15,17 @@ class Config:
     S3_DATABASE_PATH: str = "data"
     S3_ASSET_PATH: str = "asset"
     S3_PRESIGNED_URL_DEFAULT_EXPIRES_IN: int = 600  # S3 Presigned URL 제한시간 디폴트
+    SQS_URL: str
 
 
 class DevConfig(Config):
     S3_BUCKET = "walkroadmap-develop"
+    SQS_URL = ""
 
 
 class ProdConfig(Config):
     S3_BUCKET = "walkroadmap-prod"
+    SQS_URL = ""
 
 
 config: Config = DevConfig() if _STAGE == Stage.DEV else ProdConfig()
