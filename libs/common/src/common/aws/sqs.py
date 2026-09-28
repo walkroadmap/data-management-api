@@ -69,7 +69,11 @@ class SQSManager: # FIFO QUEUE
             self._log_sqs_result(
                 message.action,
                 message.resource,
-                
+                data=data_for_send,
+                log_level="error",
+                text="SQS Task 전송 실패",
+                error_code=error_code,
+                error_message=error_message,
             )
 
             return None
