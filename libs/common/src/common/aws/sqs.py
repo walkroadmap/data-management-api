@@ -5,6 +5,7 @@ from typing import Any, Dict
 import boto3
 from botocore.exceptions import ClientError
 
+from common.json import dump_json_defualt
 from common.types import DefaultPydanticModel
 from common import Logger
 
@@ -33,7 +34,7 @@ class SQSManager: # FIFO QUEUE
     def __init__(self, sqs_url: str, message_group_id: str = "data-manager"):
         self.sqs_url = sqs_url
         self.sqs = boto3.client("sqs")
-        self.message_group_id = message_group_id,
+        self.message_group_id = message_group_id
 
     def send(self, message: SQSRequestModel) -> str | None:
         data_for_send =  message.payload.model_dump() | {"correlation_id": message.correlation_id }
@@ -45,7 +46,7 @@ class SQSManager: # FIFO QUEUE
                     "action": message.action,
                     "resource": message.resource,
                     "data":data_for_send,
-                }),
+                }, default=dump_json_defualt),
                 MessageGroupId=self.message_group_id,
                 MessageDeduplicationId=self._generate_duplication_id(
                     message.correlation_id,
