@@ -61,15 +61,6 @@ class SQSManager: # FIFO QUEUE
             error_code = e.response["Error"]["Code"]
             error_message = e.response["Error"]["Message"]
 
-            logger.error(
-                "SQS에 Task 전송 실패",
-                action=message.action,
-                resource=message.resource,
-                data=data_for_send,
-                error_code=error_code,
-                error_message=error_message,
-            )
-
             self._log_sqs_result(
                 message.action,
                 message.resource,
