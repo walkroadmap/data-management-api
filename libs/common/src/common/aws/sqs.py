@@ -48,6 +48,9 @@ class SQSManager: # FIFO QUEUE
                     "data":data_for_send,
                 }, default=dump_json_defualt),
                 MessageGroupId=self.message_group_id,
+                MessageAttributes={
+                    "correlation_id": {"DataType": "String", "StringValue": message.correlation_id},
+                },
                 MessageDeduplicationId=self._generate_duplication_id(
                     message.correlation_id,
                     message.action,
