@@ -1,40 +1,38 @@
-import json
-from typing import Dict
+from typing import Any, Dict
+
 from common import (
     LambdaEventParser,
     LambdaContext,
-    HttpAPIGatewayProxyEventModel
+    HttpAPIGatewayProxyEventModel,
+    Logger,
+    correlation_paths,
 )
+from common.config import config
+from common.aws.sqs import SQSManager
+from common.types import DefaultPydanticModel
+from common.http import RestAPIMethodForm, HttpMethod, response_serializer, restful
+from locations.schemas import CreateLocationRequestBodyModel
+from locations.service import request_create_location_to_sqs
 
 
-from pydantic import BaseModel
+logger = Logger()
 
 
-class LocationCreateRequestBody(BaseModel):
-    name: str
+@response_serializer
+def post(event: HttpAPIGatewayProxyEventModel, context: LambdaContext, body: CreateLocationRequestBodyModel):
+    sqs = SQSManager(config.SQS_URL)
+    correlation_id = logger.get_correlation_id()
+    request_create_location_to_sqs(sqs, correlation_id, body)
+    return DefaultPydanticModel(), 202
 
 
-
+@logger.inject_lambda_context(correlation_id_path=correlation_paths.API_GATEWAY_HTTP)
 @LambdaEventParser.event_parser(model=HttpAPIGatewayProxyEventModel)
-def handler(event: HttpAPIGatewayProxyEventModel, context: LambdaContext) -> Dict:
-    print("=== lambda context ===")
-    print(f"function name: {context.function_name}")
-    print(f"client context: {context.client_context}")
-
-    match event.requestContext.http.method:
-        case "GET":
-            print("GET")
-        case "POST":
-            body = LocationCreateRequestBody.model_validate(json.loads(event.body))
-            print(body.name)
-        case "PUT":
-            pass
-        case "PATCH":
-            pass
-        case _:
-            pass
-
-    return {
-        "statusCode": 200,
-        "body": "hello world",
-    }
+@restful(method_map={
+    HttpMethod.POST: RestAPIMethodForm(
+        body=CreateLocationRequestBodyModel,
+        handler=post,
+    )
+})
+def handler(event: HttpAPIGatewayProxyEventModel, context: LambdaContext):
+    pass

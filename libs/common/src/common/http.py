@@ -1,7 +1,10 @@
 from enum import StrEnum
 from functools import wraps
 from typing import Any, Callable, Dict, List, Type
+from dataclasses import dataclass
+from dataclasses import field as dataclass_field
 
+from common import HttpAPIGatewayProxyEventModel, RestAPIGatewayProxyEventModel
 from common.types import DefaultPydanticModel
 from pydantic import  ValidationError, Field
 from pydantic_core import PydanticSerializationError
@@ -51,71 +54,45 @@ def response_serializer(func: Callable):
     return wrapper
 
 
-def available_methods(methods: Dict[HttpMethod, DefaultPydanticModel | None]):
+@dataclass
+class RestAPIMethodForm:
+    handler: Callable
+    param: Type[DefaultPydanticModel] | None = dataclass_field(default=None)
+    body: Type[DefaultPydanticModel] | None = dataclass_field(default=None)
+
+
+def restful(method_map: Dict[HttpMethod, RestAPIMethodForm]):
     def decorator(func: Callable):
         @wraps(func)
         def wrapper(*args, **kwargs):
             event = args[0]
-            method = _get_http_method_from_raw_event(event)
 
-            if not method or (method not in methods.keys()):
+            # Method에 맞는 핸들러 함수 확인
+            method = _get_http_method_from_raw_event(event)
+            form = method_map.get(method)
+            if not form:
                 return DefaultErrorResponseModel(error_code="METHOD-IS-NOT-ALLOWED"), 405
 
-            body_model = methods.get(method)
-            if body_model:
-                try:
-                    parsed_body = _parse_body(event, body_model)
-                except ValidationError as e: # 검증 실패
-                    return DefaultErrorResponseModel(
-                        error_code="REQUEST-VALIDATION-FAILED",
-                        message=e.json()
-                    ), 400
-                except ValueError as e: # 파싱 실패
-                    return DefaultErrorResponseModel(
-                        error_code="REQUEST-PARSE-FAILED",
-                        message="해당 body를 파싱할 수 없음"
-                    ), 400
+            # body 및 param 파싱
+            if form.body:
+                kwargs["body"] = form.body.model_validate_json(event.body)
+            if form.param:
+                kwargs["params"] = {} # TODO 파라미터 필요 시 추가 구현 예정
 
-                kwargs["body"] = parsed_body
+            return form.handler(*args, **kwargs)
 
-            return func(*args, **kwargs)
         return wrapper
     return decorator
 
 
-def _get_http_method_from_raw_event(event: Dict) -> HttpMethod | None:
-    method = _get_http_method_from_raw_event_as_httpapi(event)
-    if method:
-        return method
-    return _get_http_method_from_raw_event_as_restapi(event)
-
-
-def _get_http_method_from_raw_event_as_httpapi(event: Dict) -> HttpMethod | None:
-    # APIGatewayProxyEventV2Model 참고
-    request_context: Dict = event.get("requestContext", {})
-    http: Dict = request_context.get("http", {})
-    str_method: str = http.get("method", "")
-
+def _get_http_method_from_raw_event(event: HttpAPIGatewayProxyEventModel | RestAPIGatewayProxyEventModel) -> HttpMethod | None:
     try:
-        return HttpMethod(str_method)
+        if isinstance(event, HttpAPIGatewayProxyEventModel):
+            return HttpMethod(event.requestContext.http.method)
+        else:
+            return HttpMethod(event.httpMethod)
     except ValueError:
         return None
-
-
-def _get_http_method_from_raw_event_as_restapi(event: Dict) -> HttpMethod | None:
-    # APIGatewayProxyEventModel 참고
-    str_method = event.get("httpMethod")
-    try:
-        return HttpMethod(str_method)
-    except ValueError:
-        return None
-
-
-def _parse_body(event: Dict, model: Type[DefaultPydanticModel]):
-    # RestAPI, HttpAPI 둘다 최상위 루트에 "body"라는 key에 문자열로 되어 있다.
-    raw_body = event.get("body", "")
-    body = model.model_validate_json(raw_body)
-    return body
 
 
 def _build_response(status_code: int, body: str) -> Dict:
