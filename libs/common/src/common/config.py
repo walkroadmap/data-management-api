@@ -11,6 +11,7 @@ _STAGE = Stage(os.getenv("STAGE", "dev"))
 
 
 class Config:
+    AWS_REGION_NAME: str = os.getenv("AWS_REGION_NAME")
     S3_BUCKET: str
     S3_DATABASE_PATH: str = "data"
     S3_ASSET_PATH: str = "asset"
