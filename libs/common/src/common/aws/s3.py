@@ -1,6 +1,10 @@
 from enum import StrEnum
+from typing import TYPE_CHECKING
 
 import boto3
+
+if TYPE_CHECKING:
+    from mypy_boto3_s3.client import S3Client
 
 
 class S3PresignedClientMethod(StrEnum):
@@ -13,6 +17,8 @@ class S3PresignedClientMethod(StrEnum):
 
 
 class S3PresignedGenerator:
+    s3: S3Client
+
     def __init__(self):
         self.s3 = boto3.client("s3")
 
