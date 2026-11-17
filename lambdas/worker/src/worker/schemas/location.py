@@ -1,8 +1,8 @@
-from datetime import datetime
 from typing import List
 
+from common.models.location.fields import ElevationM, Latitude, LocationName, LocationType, Longitude
 from common.types import DefaultPydanticModel
-from pydantic import Field
+from pydantic import Field, NaiveDatetime
 
 
 class ImageRequestModel(DefaultPydanticModel):
@@ -16,11 +16,12 @@ class TagRequestModel(DefaultPydanticModel):
 
 
 class LocationCreateRequestModel(DefaultPydanticModel):
-    latitude: float
-    longitude: float
-    elevation_m: float
-    name: str
+    latitude: Latitude
+    longitude: Longitude
+    elevation_m: ElevationM = Field(alias="elevationM")
+    name: LocationName
     memo: str | None = Field(default=None)
-    collected_at: datetime | None = Field(default=None)
+    collected_at: NaiveDatetime | None = Field(default=None, alias="collectedAt")
+    location_type: LocationType = Field(alias="locationType")
     images: List[ImageRequestModel]
     tags: List[TagRequestModel]
