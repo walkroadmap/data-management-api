@@ -1,7 +1,9 @@
 from enum import StrEnum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Dict
+import json
 
 from common.config import config
+from common.json_utils import dump_json_default
 
 import boto3
 from botocore.exceptions import ClientError
@@ -65,6 +67,18 @@ class S3Storage:
             return None
 
         return response["Body"].read()
+
+    def get_dict(self, key: str) -> Dict | None:
+        try:
+            response = self.s3.get_object(Bucket=config.S3_BUCKET, Key=key)
+        except self.s3.exceptions.NoSuchKey:
+            return None
+
+        return json.load(response["Body"])
+
+    def put_dict(self, key: str, data: Dict) -> None:
+        body = json.dumps(data, ensure_ascii=False, default=dump_json_default)
+        self.put_object(key, body, content_type="application/json")
 
     def exists(self, key: str) -> bool:
         try:
