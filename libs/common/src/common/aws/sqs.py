@@ -5,7 +5,7 @@ from typing import Any, Dict
 import boto3
 from botocore.exceptions import ClientError
 
-from common.json import dump_json_defualt
+from common.json_utils import dump_json_default
 from common.types import DefaultPydanticModel
 from common import Logger
 
@@ -46,7 +46,7 @@ class SQSManager: # FIFO QUEUE
                     "action": message.action,
                     "resource": message.resource,
                     "data":data_for_send,
-                }, default=dump_json_defualt),
+                }, default=dump_json_default),
                 MessageGroupId=self.message_group_id,
                 MessageAttributes={
                     "correlation_id": {"DataType": "String", "StringValue": message.correlation_id},

@@ -6,6 +6,7 @@ from datetime import datetime
 from common.config import config
 from common.aws.s3 import S3Storage
 
+from common.time_utils import KST
 import pyarrow as pa
 import pyarrow.parquet as pq
 
@@ -30,7 +31,7 @@ class Database:
             transform: RecordTransfomer | None = None,
         ) -> str:
         records = self._preprocess_records(records, validate, transform)
-        table = self._load_table(f"{config.S3_DATABASE_PATH}/{table_name}", schema)
+        table = self._load_table(table_name, schema)
         new_row = pa.Table.from_pylist(records, schema=schema)
         table = pa.concat_tables([table, new_row])
 
@@ -63,10 +64,13 @@ class Database:
 
         if not manifest:
             # 파일이 아예 없는 경우 여기서 자체적으로 생성한다.
-            manifest = self._create_manifest_file()
+            manifest =  {
+                "table_commit": {
+                }
+            }
 
         # manifest 데이터 갱신
-        now = now = datetime.now().strftime("%Y%m%d %H:%M:%S.%f")[:-4]
+        now = now = datetime.now(KST).strftime("%Y%m%d %H:%M:%S.%f")[:-4]
         for table_name, commit_id in targets:
             manifest["table_commit"][table_name] = {
                 "commit_id": commit_id,
@@ -97,15 +101,6 @@ class Database:
         return new_commit_id
 
 
-    def _create_manifest_file(self):
-        """manifest 파일이 없을 때, 파일 생성을 목적으로 하는 함수
-        이미 있으면 따로 생성하지 않는다
-        """
-        if self.s3_storage.exists(f"{config.S3_DATABASE_PATH}/{self.MANIFEST_KEY}"):
-            return
-        self.s3_storage.put_dict(f"{config.S3_DATABASE_PATH}/{self.MANIFEST_KEY}", {"tableCommit": {}})
-
-
     def _get_latest_commit_id(self, table_name: str) -> str | None:
         """대상 테이블에 대한 최신 커밋 아이디를 가져오는 함수
 
@@ -119,8 +114,7 @@ class Database:
         manifest = self.s3_storage.get_dict(f"{config.S3_DATABASE_PATH}/{self.MANIFEST_KEY}")
 
         if not manifest:
-            # 파일이 아예 없는 경우 여기서 자체적으로 생성한다.
-            manifest = self._create_manifest_file()
+            return None
 
         return manifest.get("table_commit", {}).get(table_name, {}).get("commit_id")
 

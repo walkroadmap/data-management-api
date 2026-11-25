@@ -3,13 +3,15 @@ from typing import Dict, Any
 from common import (
     BatchProcessor,
     EventType,
-    LambdaContext,
     Logger,
     SQSRecord,
     process_partial_response,
 )
 from common.config import config
 
+
+from common.aws.s3 import S3Storage
+from common.db.db import Database
 from worker.services.location import create_location
 from worker.schemas.location import LocationCreateRequestModel
 
@@ -17,9 +19,12 @@ from worker.schemas.location import LocationCreateRequestModel
 logger = Logger()
 processor = BatchProcessor(event_type=EventType.SQS)
 
+s3_storage = S3Storage()
+db = Database(s3_storage)
+
 
 HANDLER_MAP = {
-    ("location", "create"): (LocationCreateRequestModel, create_location),
+    ("location", "create"): (LocationCreateRequestModel, create_location, [db]),
 }
 
 
@@ -28,13 +33,13 @@ def record_handler(record: SQSRecord) -> None:
 
     message = record.json_body
     action, resource = message.pop("action"), message.pop("resource")
-    schema, func = HANDLER_MAP.get((resource, action), (None, None))
+    schema, func, args = HANDLER_MAP.get((resource, action), (None, None, []))
 
     if schema is None or func is None:
         raise ValueError(f"Wrong Command: resource-{resource}, action-{action}")
 
     data = schema.model_validate(message.get("data", {}))
-    func(data)
+    func(data, *args)
 
 
 @logger.inject_lambda_context
