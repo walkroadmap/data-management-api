@@ -27,8 +27,8 @@ def location_create_transform(location: Dict) -> Dict:
         "geometry": to_wkb_point(location["latitude"], location["longitude"]),
         "elevation_m": location.get("elevation_m"),
         "name": location["name"],
-        "land_address": location["land_address"],
-        "road_address": location["road_address"],
+        "land_address": location.get("land_address"),
+        "road_address": location.get("road_address"),
         "memo": location.get("memo"),
         "images": [{
             "id": str(uuid4()).replace("-", ""),
