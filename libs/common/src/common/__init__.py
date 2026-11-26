@@ -4,6 +4,10 @@ from aws_lambda_powertools.utilities.parser.models import APIGatewayProxyEventMo
 from aws_lambda_powertools.utilities.typing import LambdaContext
 from aws_lambda_powertools.logging import Logger, correlation_paths
 
+# sqs message를 받을 때 사용하는 모듈
+from aws_lambda_powertools.utilities.batch import BatchProcessor, process_partial_response, EventType
+from aws_lambda_powertools.utilities.data_classes.sqs_event import SQSRecord
+
 
 class HttpAPIGatewayProxyEventModel(APIGatewayProxyEventV2Model):
     body: str | None = None
