@@ -23,5 +23,7 @@ class CreateLocationRequestBodyModel(DefaultPydanticModel):
     memo: str | None = Field(default=None)
     collected_at: NaiveDatetime | None = Field(alias="collectedAt", default=None)
     location_type: LocationType = Field(alias="locationType")
+    land_address: str | None = Field(default=None, alias="landAddress")
+    road_address: str | None = Field(default=None, alias="roadAddress")
     images: List[ImageRequestModel]
     tags: List[TagRequestModel]

@@ -27,8 +27,8 @@ def location_create_transform(location: Dict) -> Dict:
         "geometry": to_wkb_point(location["latitude"], location["longitude"]),
         "elevation_m": location.get("elevation_m"),
         "name": location["name"],
-        "land_address": None, # TODO 네이버 Maps API를 사용해서 가져올 것
-        "road_address": None, # TODO land_address와 동일,
+        "land_address": location.get("land_address"),
+        "road_address": location.get("road_address"),
         "memo": location.get("memo"),
         "images": [{
             "id": str(uuid4()).replace("-", ""),
