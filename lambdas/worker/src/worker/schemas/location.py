@@ -19,6 +19,8 @@ class LocationCreateRequestModel(DefaultPydanticModel):
     latitude: Latitude
     longitude: Longitude
     elevation_m: ElevationM = Field(alias="elevationM")
+    land_address: str | None = Field(default=None, alias="landAddress")
+    road_address: str | None = Field(default=None, alias="roadAddress")
     name: LocationName
     memo: str | None = Field(default=None)
     collected_at: NaiveDatetime | None = Field(default=None, alias="collectedAt")
