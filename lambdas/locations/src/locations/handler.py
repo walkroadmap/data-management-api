@@ -1,5 +1,3 @@
-from typing import Any, Dict
-
 from common import (
     LambdaEventParser,
     LambdaContext,
@@ -10,7 +8,7 @@ from common import (
 from common.config import config
 from common.aws.sqs import SQSManager
 from common.types import DefaultPydanticModel
-from common.http import RestAPIMethodForm, HttpMethod, response_serializer, restful
+from common.http import RestAPIMethodForm, HttpMethod, restful
 from locations.schemas import CreateLocationRequestBodyModel
 from locations.service import request_create_location_to_sqs
 
@@ -18,7 +16,6 @@ from locations.service import request_create_location_to_sqs
 logger = Logger()
 
 
-@response_serializer
 def post(event: HttpAPIGatewayProxyEventModel, context: LambdaContext, body: CreateLocationRequestBodyModel):
     sqs = SQSManager(config.SQS_URL)
     correlation_id = logger.get_correlation_id()
