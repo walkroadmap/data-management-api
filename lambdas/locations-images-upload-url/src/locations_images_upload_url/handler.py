@@ -1,4 +1,3 @@
-from typing import Dict
 import uuid
 
 from common.types import DefaultPydanticModel
@@ -7,11 +6,16 @@ from pydantic import Field
 from common import (
     LambdaEventParser,
     LambdaContext,
-    HttpAPIGatewayProxyEventModel
+    HttpAPIGatewayProxyEventModel,
+    Logger,
+    correlation_paths,
 )
 from common.aws.s3 import S3PresignedGenerator, S3PresignedClientMethod
 from common.config import config
-from common.http import response_serializer, available_methods, HttpMethod
+from common.http import RestAPIMethodForm, HttpMethod, response_serializer, restful
+
+
+logger = Logger()
 
 
 class _BodyModel(DefaultPydanticModel):
@@ -25,9 +29,7 @@ class _ResponseModel(DefaultPydanticModel):
 
 
 @response_serializer
-@available_methods(methods={HttpMethod.POST: _BodyModel})
-@LambdaEventParser.event_parser(model=HttpAPIGatewayProxyEventModel)
-def handler(event: HttpAPIGatewayProxyEventModel, context: LambdaContext, body: _BodyModel) -> Dict:
+def post(event: HttpAPIGatewayProxyEventModel, context: LambdaContext, body: _BodyModel):
     uploaded_filename = str(uuid.uuid4())
 
     generator = S3PresignedGenerator()
@@ -44,3 +46,15 @@ def handler(event: HttpAPIGatewayProxyEventModel, context: LambdaContext, body: 
         s3_file_key=key,
         expires_in=config.S3_PRESIGNED_URL_DEFAULT_EXPIRES_IN,
     ), 200
+
+
+@logger.inject_lambda_context(correlation_id_path=correlation_paths.API_GATEWAY_HTTP)
+@LambdaEventParser.event_parser(model=HttpAPIGatewayProxyEventModel)
+@restful(method_map={
+    HttpMethod.POST: RestAPIMethodForm(
+        body=_BodyModel,
+        handler=post,
+    )
+})
+def handler(event: HttpAPIGatewayProxyEventModel, context: LambdaContext):
+    pass
