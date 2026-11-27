@@ -6,6 +6,7 @@ from dataclasses import field as dataclass_field
 
 from common import HttpAPIGatewayProxyEventModel, RestAPIGatewayProxyEventModel
 from common.types import DefaultPydanticModel
+from common.validation import to_korean_errors
 from pydantic import  ValidationError, Field
 from pydantic_core import PydanticSerializationError
 
@@ -80,13 +81,10 @@ def restful(method_map: Dict[HttpMethod, RestAPIMethodForm]):
                 if form.param:
                     kwargs["params"] = {} # TODO 파라미터 필요 시 추가 구현 예정
             except ValidationError as e:
-                errors = [
-                    {
-                        "fieldName": error["loc"][0],
-                        "msg": error["msg"]
-                    } for error in e.errors()
-                ]
-                return DefaultErrorResponseModel(error_code="VALIDAITON-ERROR",message=errors), 400
+                return DefaultErrorResponseModel(
+                    error_code="VALIDAITON-ERROR"
+                    ,message=to_korean_errors(e)
+                ), 400
 
             return form.handler(*args, **kwargs)
 
