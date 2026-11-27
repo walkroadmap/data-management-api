@@ -74,10 +74,19 @@ def restful(method_map: Dict[HttpMethod, RestAPIMethodForm]):
                 return DefaultErrorResponseModel(error_code="METHOD-IS-NOT-ALLOWED"), 405
 
             # body 및 param 파싱
-            if form.body:
-                kwargs["body"] = form.body.model_validate_json(event.body)
-            if form.param:
-                kwargs["params"] = {} # TODO 파라미터 필요 시 추가 구현 예정
+            try:
+                if form.body:
+                    kwargs["body"] = form.body.model_validate_json(event.body)
+                if form.param:
+                    kwargs["params"] = {} # TODO 파라미터 필요 시 추가 구현 예정
+            except ValidationError as e:
+                errors = [
+                    {
+                        "fieldName": error["loc"][0],
+                        "msg": error["msg"]
+                    } for error in e.errors()
+                ]
+                return DefaultErrorResponseModel(error_code="VALIDAITON-ERROR",message=errors), 400
 
             return form.handler(*args, **kwargs)
 
