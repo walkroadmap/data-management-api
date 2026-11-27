@@ -1,0 +1,29 @@
+{
+    "version": "2.0",
+    "routeKey": "POST /locations/images/upload-url",
+    "rawPath": "/locations/images/upload-url",
+    "rawQueryString": "",
+    "headers": {"content-type": "application/json"},
+    "queryStringParameters": {},
+    "pathParameters": {},
+    "requestContext": {
+        "accountId": "123456789012",
+        "apiId": "app",
+        "domainName": "app.execute-api.ap-northeast-2.amazonaws.com",
+        "domainPrefix": "app",
+        "requestId": "req",
+        "routeKey": "POST /locations/images/upload-url",
+        "stage": "dev",
+        "time": "19/Sep/2026:03:00:00 +0000",
+        "timeEpoch": 1758250800000,
+        "http": {
+            "method": "POST",
+            "path": "/locations/images/upload-url",
+            "protocol": "HTTP/1.1",
+            "sourceIp": "203.0.113.1",
+            "userAgent": "pytest"
+        }
+    },
+    "body": "{\"fileExtension\": \"jpg\"}",
+    "isBase64Encoded": false
+    }

@@ -1,0 +1,29 @@
+{
+    "version": "2.0",
+    "routeKey": "POST /locations",
+    "rawPath": "/locations",
+    "rawQueryString": "",
+    "headers": {"content-type": "application/json"},
+    "queryStringParameters": {},
+    "pathParameters": {},
+    "requestContext": {
+        "accountId": "123456789012",
+        "apiId": "app",
+        "domainName": "app.execute-api.ap-northeast-2.amazonaws.com",
+        "domainPrefix": "app",
+        "requestId": "req",
+        "routeKey": "POST /locations",
+        "stage": "dev",
+        "time": "19/Sep/2026:03:00:00 +0000",
+        "timeEpoch": 1758250800000,
+        "http": {
+            "method": "POST",
+            "path": "/locations",
+            "protocol": "HTTP/1.1",
+            "sourceIp": "203.0.113.1",
+            "userAgent": "pytest"
+        }
+    },
+    "body": "{\"latitude\": 33.5517, \"longitude\": 126.7142, \"elevationM\": 399.5, \"name\": \"계양산 정상\", \"memo\": \"여기는 계양산 정상이다.\", \"collectedAt\": \"2026-06-01 12:00:00\", \"images\": [], \"tags\": [], \"locationType\": \"peak\", \"landAddress\": \"인천광역시 계양구 계산동 산 10-1\", \"roadAddress\": \"인천광역시 계양구 계양산로 1\"}",
+    "isBase64Encoded": false
+    }

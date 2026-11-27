@@ -1,0 +1,82 @@
+{
+    "Records": [
+        {
+            "messageId": "msg-1",
+            "receiptHandle": "receipt-msg-1",
+            "body": "{\"action\": \"create\", \"resource\": \"location\", \"data\": {\"latitude\": 37.5517, \"longitude\": 126.7142, \"elevation_m\": 395.0, \"name\": \"계양산 정상\", \"memo\": \"여기는 계양산 정상이다.\", \"collected_at\": \"2026-06-01 12:00:00\", \"location_type\": \"peak\", \"land_address\": \"인천광역시 계양구 계산동 산 10-1\", \"road_address\": \"인천광역시 계양구 계양산로 1\", \"images\": [{\"key\": \"locations/images/sample-1.jpg\", \"memo\": \"정상석\"}, {\"key\": \"locations/images/sample-2.jpg\", \"memo\": \"정상에서 본 풍경\"}], \"tags\": [{\"name\": \"인천\", \"memo\": \"인천 계양구\"}], \"correlation_id\": \"req-1\"}}",
+            "attributes": {
+                "ApproximateReceiveCount": "1",
+                "SentTimestamp": "1758250800000",
+                "SenderId": "local",
+                "ApproximateFirstReceiveTimestamp": "1758250800000",
+                "MessageGroupId": "data-manager",
+                "MessageDeduplicationId": "req-1-create-location",
+                "SequenceNumber": "1"
+            },
+            "messageAttributes": {
+                "correlation_id": {
+                    "stringValue": "req-1",
+                    "stringListValues": [],
+                    "binaryListValues": [],
+                    "dataType": "String"
+                }
+            },
+            "md5OfBody": "local",
+            "eventSource": "aws:sqs",
+            "eventSourceARN": "arn:aws:sqs:ap-northeast-2:000000000000:walkroadmap-datamanagement.fifo",
+            "awsRegion": "ap-northeast-2"
+        },
+        {
+            "messageId": "msg-2",
+            "receiptHandle": "receipt-msg-2",
+            "body": "{\"action\": \"create\", \"resource\": \"location\", \"data\": {\"latitude\": 37.5446, \"longitude\": 126.7283, \"elevation_m\": 120.0, \"name\": \"계양산성\", \"location_type\": \"etc\", \"land_address\": \"인천광역시 계양구 계산동 산 5\", \"road_address\": null, \"images\": [], \"tags\": [], \"correlation_id\": \"req-2\"}}",
+            "attributes": {
+                "ApproximateReceiveCount": "1",
+                "SentTimestamp": "1758250800000",
+                "SenderId": "local",
+                "ApproximateFirstReceiveTimestamp": "1758250800000",
+                "MessageGroupId": "data-manager",
+                "MessageDeduplicationId": "req-2-create-location",
+                "SequenceNumber": "2"
+            },
+            "messageAttributes": {
+                "correlation_id": {
+                    "stringValue": "req-2",
+                    "stringListValues": [],
+                    "binaryListValues": [],
+                    "dataType": "String"
+                }
+            },
+            "md5OfBody": "local",
+            "eventSource": "aws:sqs",
+            "eventSourceARN": "arn:aws:sqs:ap-northeast-2:000000000000:walkroadmap-datamanagement.fifo",
+            "awsRegion": "ap-northeast-2"
+        },
+        {
+            "messageId": "msg-3",
+            "receiptHandle": "receipt-msg-3",
+            "body": "{\"action\": \"create\", \"resource\": \"location\", \"data\": {\"latitude\": 137.5, \"longitude\": 126.7, \"elevation_m\": 10.0, \"name\": \"잘못된 위치\", \"location_type\": \"peak\", \"images\": [], \"tags\": [], \"correlation_id\": \"req-3\"}}",
+            "attributes": {
+                "ApproximateReceiveCount": "1",
+                "SentTimestamp": "1758250800000",
+                "SenderId": "local",
+                "ApproximateFirstReceiveTimestamp": "1758250800000",
+                "MessageGroupId": "data-manager",
+                "MessageDeduplicationId": "req-3-create-location",
+                "SequenceNumber": "3"
+            },
+            "messageAttributes": {
+                "correlation_id": {
+                    "stringValue": "req-3",
+                    "stringListValues": [],
+                    "binaryListValues": [],
+                    "dataType": "String"
+                }
+            },
+            "md5OfBody": "local",
+            "eventSource": "aws:sqs",
+            "eventSourceARN": "arn:aws:sqs:ap-northeast-2:000000000000:walkroadmap-datamanagement.fifo",
+            "awsRegion": "ap-northeast-2"
+        }
+    ]
+}
