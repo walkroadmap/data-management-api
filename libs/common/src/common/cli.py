@@ -44,4 +44,7 @@ def run_by_cli(handler: Callable, handler_name: str):
         event = {}
 
     result = handler(event, CliLambdaContext(handler_name))
-    print(json.dumps(result, ensure_ascii=False))
+    try:
+        print(json.dumps(result, ensure_ascii=False))
+    except TypeError: # 실패 (4xx, 5xx)
+        print(result)
