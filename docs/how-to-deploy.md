@@ -91,6 +91,43 @@ CMD ["locations.handler.handler"]
 
 새 Lambda를 추가할 때는 이 구조를 그대로 복사해서 `--package` 값과 `CMD`의 모듈 경로만 바꾸면 된다.
 
+## 빌드 옵션: `--platform`과 `--provenance`
+
+Lambda에 올릴 이미지는 항상 다음 두 옵션을 붙여 빌드한다. 빌드하는 환경(Windows, Ubuntu, Mac)이 달라도 같은 이미지가 나오게 하기 위해서다.
+
+```
+docker build --platform linux/amd64 --provenance=false -f lambdas/locations/Dockerfile -t <image-uri>:dev .
+```
+
+### `--platform linux/amd64`
+
+이미지의 CPU 아키텍처를 지정한다. Lambda 함수의 아키텍처(기본 `x86_64`)와 이미지의 아키텍처가 다르면 실행 시 `exec format error`가 난다. 옵션을 지정하지 않으면 빌드하는 컴퓨터의 아키텍처를 따른다. 예를 들어 Mac M 시리즈나 ARM 기반 Ubuntu(AWS Graviton 등)에서는 `linux/arm64`로 빌드된다.
+
+### `--provenance=false`
+
+provenance(출처 증명)는 "이 이미지가 언제, 어디서, 어떤 Dockerfile과 빌드 설정으로 만들어졌는가"를 기록한 메타데이터다. 공급망 보안(이미지가 변조되지 않았음을 확인하는 것)을 위한 기능이다. 최신 Docker(BuildKit/buildx, 특히 Docker Desktop)는 이 정보를 기본으로 이미지에 첨부한다.
+
+첨부되면 이미지가 단일 이미지가 아니라 여러 manifest를 묶은 **Image Index** 형태로 push된다.
+
+```
+dev 태그 → [Image Index] ──┬─ [Image]  linux/amd64        ← 실제 실행되는 이미지
+                           └─ [Other]  unknown/unknown    ← provenance 정보
+```
+
+ECR 콘솔에서 유형이 `Image Index`와 `Other`인 항목이 생기는 것이 이 때문이다. Lambda는 이 형식을 받지 못하는 경우가 있어서(`The image manifest, config or layer media type for the source image ... is not supported`), provenance를 끄고 단일 이미지로 push한다. 이 프로젝트는 이미지 출처 검증을 사용하지 않으므로 꺼도 잃는 것은 없다.
+
+### Windows (Docker Desktop + PowerShell) 주의사항
+
+- **Linux 컨테이너 모드여야 한다.** Docker Desktop이 Windows 컨테이너 모드면 기본 플랫폼이 `windows/amd64`가 되어, 베이스 이미지를 가져올 때 `no match for platform in manifest` 에러가 난다. 트레이 아이콘 메뉴의 "Switch to Linux containers..."로 전환한다. 현재 모드는 `docker version --format '{{.Server.Os}}/{{.Server.Arch}}'`로 확인한다(`linux/amd64`가 정상).
+- **`DOCKER_DEFAULT_PLATFORM` 환경 변수가 설정되어 있지 않은지 확인한다.** 값이 잘못 들어 있으면 위와 같은 에러가 난다(`$env:DOCKER_DEFAULT_PLATFORM`).
+- **여러 줄로 나눌 때는 `\`가 아니라 백틱(`` ` ``)을 쓴다.** 이 문서의 여러 줄 명령은 bash 기준(`\`)이다. PowerShell에서는 줄 끝의 `\`를 백틱으로 바꾸거나 한 줄로 이어서 실행한다.
+
+```powershell
+docker build --platform linux/amd64 --provenance=false `
+  -f lambdas/locations/Dockerfile `
+  -t <account-id>.dkr.ecr.ap-northeast-2.amazonaws.com/locations:dev .
+```
+
 ## 최초 배포 절차
 
 ### 1. ECR 리포지토리 생성 (함수당 1회)
@@ -111,7 +148,8 @@ aws ecr get-login-password --region ap-northeast-2 \
 ### 3. 이미지 빌드 & 태깅
 
 ```
-docker build -f lambdas/locations/Dockerfile \
+docker build --platform linux/amd64 --provenance=false \
+  -f lambdas/locations/Dockerfile \
   -t <account-id>.dkr.ecr.ap-northeast-2.amazonaws.com/locations:dev .
 ```
 
@@ -143,7 +181,8 @@ aws lambda create-function \
 이미지를 다시 빌드하고 푸시한 뒤, 함수 코드만 갱신한다.
 
 ```
-docker build -f lambdas/locations/Dockerfile \
+docker build --platform linux/amd64 --provenance=false \
+  -f lambdas/locations/Dockerfile \
   -t <account-id>.dkr.ecr.ap-northeast-2.amazonaws.com/locations:dev .
 docker push <account-id>.dkr.ecr.ap-northeast-2.amazonaws.com/locations:dev
 aws lambda update-function-code \
@@ -176,3 +215,5 @@ dev에서 검증이 끝난 이미지는 **재빌드하지 않고**, 같은 diges
 | `Expected a Python module at: libs/common/src/common/__init__.py` | `--no-install-project`가 `common`(workspace 의존성)까지는 제외하지 않아, 소스 없이 빌드 시도 | `--no-install-workspace`로 workspace 멤버 전체를 건너뛰도록 변경 |
 | `failed to open file .../README.md: No such file or directory` | `.dockerignore`가 `README.md`를 제외했는데, `pyproject.toml`의 `readme` 설정 때문에 빌드 시 필요 | `.dockerignore`에서 README 제외 규칙 삭제 |
 | `Unable to import module 'locations.handler': No module named 'locations'` | `uv sync`가 workspace 멤버를 editable(링크) 설치해서, 소스 디렉토리를 복사하지 않은 최종 이미지에서 링크가 끊어짐 | `uv sync`에 `--no-editable` 추가 |
+| `failed to resolve source metadata for public.ecr.aws/lambda/python:3.14: no match for platform in manifest: not found` | 베이스 이미지에 없는 플랫폼(예: `windows/amd64`)으로 빌드를 요청함. Docker Desktop이 Windows 컨테이너 모드이거나 `--platform` 값 또는 `DOCKER_DEFAULT_PLATFORM`이 잘못됨 | Linux 컨테이너 모드로 전환하고 `--platform linux/amd64` 확인 ([빌드 옵션](#빌드-옵션---platform과---provenance) 참고) |
+| ECR에 `Image Index`와 `Other` 항목이 생기고, Lambda가 `media type ... is not supported`로 이미지를 거부함 | 빌드할 때 provenance 정보가 붙어 Image Index 형식으로 push됨 | `docker build`에 `--provenance=false`를 추가해 다시 push하고, 태그 없는 이전 항목은 삭제 |
