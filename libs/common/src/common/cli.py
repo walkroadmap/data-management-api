@@ -44,4 +44,4 @@ def run_by_cli(handler: Callable, handler_name: str):
         event = {}
 
     result = handler(event, CliLambdaContext(handler_name))
-    print(json.dumps(result, ensure_ascii=False))
+    print(result)

@@ -12,7 +12,7 @@ from common import (
 )
 from common.aws.s3 import S3PresignedGenerator, S3PresignedClientMethod
 from common.config import config
-from common.http import RestAPIMethodForm, HttpMethod, response_serializer, restful
+from common.http import RestAPIMethodForm, HttpMethod, restful
 
 
 logger = Logger()
@@ -28,7 +28,6 @@ class _ResponseModel(DefaultPydanticModel):
     expires_in: int = Field(alias="expiresIn") # Presigned URL 만료 까지의 시간
 
 
-@response_serializer
 def post(event: HttpAPIGatewayProxyEventModel, context: LambdaContext, body: _BodyModel):
     uploaded_filename = str(uuid.uuid4())
 
