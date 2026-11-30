@@ -107,3 +107,16 @@ def test_insert_saves_transformed_records(
     )
 
     assert _read_rows(fake_s3_storage, commit_id) == [{"id": "1", "name": "A"}]
+
+
+def test_insert_raises_when_committed_file_is_missing(
+        database: Database, fake_s3_storage: FakeS3Storage, sample_schema: pa.Schema
+):
+    """manifest에는 커밋이 있는데 해당 파일이 없으면 빈 테이블로 취급하지 않고 예외를 낸다."""
+    fake_s3_storage.put_dict(MANIFEST_S3_KEY, {"table_commit": {TABLE_NAME: {"commit_id": "MISSING"}}})
+    objects_before = dict(fake_s3_storage.objects)
+
+    with pytest.raises(FileNotFoundError):
+        database.insert(TABLE_NAME, [{"id": "1", "name": "a"}], sample_schema)
+
+    assert fake_s3_storage.objects == objects_before

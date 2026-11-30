@@ -59,6 +59,11 @@ class Database:
         """
         s3_key = f"{config.S3_DATABASE_PATH}/{self.MANIFEST_KEY}"
 
+        # 커밋 대상 파일 존재 여부 검사 - 하나라도 없으면 manifest를 수정하지 않는다
+        for table_name, commit_id in targets:
+            if not self.s3_storage.exists(self._get_table_full_s3_key(table_name, commit_id)):
+                raise FileNotFoundError(f"Commit: {commit_id} of table: {table_name} is not found in S3 Storage.")
+
         # 파일 생성
         manifest = self.s3_storage.get_dict(s3_key)
 
@@ -147,7 +152,8 @@ class Database:
     def _load_table(self, table_name: str, schema: pa.Schema, ignore_not_found: bool = True) -> pa.Table:
         """S3에서 수정 대상 Parquet 파일을 읽는다.
 
-        파일이 없고 ignore_not_found=True이면, 지정된 스키마를 가진 빈 테이블을 반환한다.
+        테이블이 한 번도 커밋되지 않았고 ignore_not_found=True이면, 지정된 스키마를 가진 빈 테이블을 반환한다.
+        manifest에 커밋이 있는데 파일이 없으면 데이터 불일치이므로 ignore_not_found와 관계없이 예외를 발생시킨다.
 
         Args:
             table_name (str): 테이블이름
@@ -155,7 +161,8 @@ class Database:
             ignore_not_found (bool, optional): 테이블 자체가 없을때 빈 테이블로 가져올 건지 (False 면 에러 호출)
 
         Raises:
-            FileNotFoundError: ignore_not_found=False이고, S3에 대상 파일이 없을 때 발생
+            FileNotFoundError: ignore_not_found=False이고 커밋된 테이블이 없을 때,
+                또는 manifest가 가리키는 커밋 파일이 S3에 없을 때 발생
 
         Returns:
             pa.Table: 테이블 전체
@@ -172,9 +179,8 @@ class Database:
         s3_key = self._get_table_full_s3_key(table_name, commit_id)
         bytedata = self.s3_storage.get_object(s3_key)
         if bytedata is None:
-            if ignore_not_found:
-                return pa.Table.from_pylist([], schema=schema)
-            raise FileNotFoundError(f"Key: {table_name} is not found in S3 Storage.")
+            # manifest에는 커밋이 있는데 파일이 없음 - 빈 테이블로 취급하면 기존 데이터가 유실되므로 항상 예외
+            raise FileNotFoundError(f"Commit: {commit_id} of table: {table_name} is not found in S3 Storage.")
 
         return pq.read_table(io.BytesIO(bytedata), schema=schema)
 
