@@ -70,7 +70,7 @@ class Database:
             }
 
         # manifest 데이터 갱신
-        now = now = datetime.now(KST).strftime("%Y%m%d %H:%M:%S.%f")[:-4]
+        now = datetime.now(KST).strftime("%Y%m%d %H:%M:%S.%f")[:-4]
         for table_name, commit_id in targets:
             manifest["table_commit"][table_name] = {
                 "commit_id": commit_id,
