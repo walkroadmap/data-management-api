@@ -1,4 +1,5 @@
 import pyarrow as pa
+import pytest
 
 from common.config import config
 from common.db.db import Database
@@ -79,3 +80,19 @@ def test_commit_records_multiple_tables_at_once(
     manifest = fake_s3_storage.get_dict(MANIFEST_S3_KEY)
     assert manifest["table_commit"][TABLE_NAME]["commit_id"] == first_id
     assert manifest["table_commit"]["sample_second"]["commit_id"] == second_id
+
+
+def test_commit_fails_without_any_change_when_commit_file_is_missing(
+        database: Database, fake_s3_storage: FakeS3Storage, sample_schema: pa.Schema
+):
+    """targets 중 하나라도 커밋 파일이 없으면 예외를 내고, 정상 target도 포함해 manifest를 바꾸지 않는다."""
+    first_id = database.insert(TABLE_NAME, [{"id": "1", "name": "a"}], sample_schema)
+    database.commit([(TABLE_NAME, first_id)])
+    manifest_before = fake_s3_storage.get_dict(MANIFEST_S3_KEY)
+
+    valid_id = database.insert(TABLE_NAME, [{"id": "2", "name": "b"}], sample_schema)
+
+    with pytest.raises(FileNotFoundError):
+        database.commit([(TABLE_NAME, valid_id), ("sample_second", "MALICIOUS")])
+
+    assert fake_s3_storage.get_dict(MANIFEST_S3_KEY) == manifest_before
